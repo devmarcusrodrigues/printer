@@ -179,23 +179,24 @@ void configurarConexao(void) {
     }
 }
 
-// LOGIN ABAIXO - Assinado, Marcus
 
 int fazerLogin(void){
     char user[32];
     char pass[32];
-    for (int tries = 1; tries < 4; tries++){
-        // strings não precisam de indicador de ponteiro, mas se não querer rodar, põe e vê
+
+    for (int tries = 1; tries <= 3; tries++) {
         capturarEntrada("Digite o nome de usuario: ", user, sizeof(user));
         capturarEntrada("Digite a senha: ", pass, sizeof(pass));
 
-        if ((strcmp(user, "admin") == 0) && (strcmp(pass, "1234") == 0)){
+        if (strcmp(user, "admin") == 0 && strcmp(pass, "1234") == 0) {
             return 1;
-        } else {
-            printf("Tentativa de login falha. Tentativa %d de 3", tries);
+        }
+        if (tries < 3) {
+            printf("Usuario ou senha incorretos. Restam %d tentativa(s).\n", 3 - tries);
         }
     }
-    printf("Acesso negado\n");
+
+    printf("Acesso negado.\n");
     return 0;
 }
 
@@ -223,12 +224,12 @@ void fecharConexao(void) {
     }
 
     int retorno = FechaConexaoImpressora();
+    conexaoAberta = 0;
 
     if (retorno == 0) {
-        conexaoAberta = 0;
         printf("Conexao encerrada.\n");
     } else {
-        printf("Erro, codigo: %d\n", retorno);
+        printf("Erro ao fechar conexao. Codigo: %d\n", retorno);
     }
 }
 
@@ -269,7 +270,7 @@ void imprimirQRCode(void) {
     int copias = lerInteiro("Quantas copias? ");
 
     for(int i = 1; i <= copias; i++){
-        int retorno = ImpressaoQRCode(dados, 6, 4,0);
+        int retorno = ImpressaoQRCode(dados, 6, 4);
 
         if(retorno == 0){
             printf("Copia %d impressa!\n", i);
@@ -459,7 +460,6 @@ int main(void) {
 
     /* Login: 3 tentativas. Se errar todas, encerra o programa */
     if (!fazerLogin()) {
-        printf("Acesso negado.\n");
         FreeLibrary(dll);
         return 1;
     }
