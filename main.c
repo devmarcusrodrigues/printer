@@ -279,8 +279,10 @@ void imprimirTexto(void) {
         } else {
             printf("Erro ao imprimir. Codigo %d\n", retorno);
         }
+
+        /* corta depois de CADA copia, para cada uma sair separada */
+        Corte(5);
     }
-   Corte(5);
 }
 
 /*QRCODE - Assinado Ujhafsuy*/
@@ -306,8 +308,10 @@ void imprimirQRCode(void) {
         } else {
             printf("Erro ao imprimir. Codigo %d\n", retorno);
         }
+
+        /* corta depois de CADA copia, para cada uma sair separada */
+        Corte(5);
     }
-   Corte(5);
 }
 
 
@@ -332,8 +336,10 @@ void imprimirCodigoBarras(void) {
         } else {
             printf("Erro ao imprimir. Codigo %d\n", retorno);
         }
+
+        /* corta depois de CADA copia, para cada uma sair separada */
+        Corte(5);
     }
-   Corte(5);
 }
 
 void imprimirXMLSAT(void) {
@@ -469,12 +475,12 @@ void exibirMenu(void) {
     snprintf(detalhe, sizeof(detalhe), "(%s / %s)", modelo, conexao);
 
     limparTela();
-    printf("  +============================================+\n");
-    printf("  |         MENU DA IMPRESSORA ELGIN           |\n");
-    printf("  +============================================+\n");
+    printf("  +===============================================+\n");
+    printf("  |         MENU DA IMPRESSORA UJHAFSUY           |\n");
+    printf("  +===============================================+\n");
     printf("  |  Conexao: %-7s %-25.25s|\n",
            conexaoAberta ? "ABERTA" : "FECHADA", detalhe);
-    printf("  +--------------------------------------------+\n");
+    printf("  +-----------------------------------------------+\n");
     grupoMenu("CONEXAO");
     linhaMenu("1", "Configurar conexao");
     linhaMenu("2", "Abrir conexao");
@@ -491,9 +497,9 @@ void exibirMenu(void) {
     linhaMenu("9", "Abrir gaveta (Elgin)");
     linhaMenu("10", "Abrir gaveta");
     linhaMenu("11", "Sinal sonoro");
-    printf("  +--------------------------------------------+\n");
+    printf("  +-----------------------------------------------+\n");
     printf("  |   [ 0]  %-35s|\n", "Sair");
-    printf("  +============================================+\n");
+    printf("  +===============================================+\n");
 }
 
 /* ===================== Programa principal ===================== */
