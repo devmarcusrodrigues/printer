@@ -165,6 +165,28 @@ static char *lerArquivo(const char *caminho) {
     return conteudo;
 }
 
+/* ===================== Visual do terminal ===================== */
+
+/* Limpa a tela e volta o cursor para o topo */
+static void limparTela(void) {
+    system("cls");
+}
+
+/* Mostra uma barra de carregamento de 0 a 100% antes de mandar para a impressora */
+static void barraCarregamento(const char *rotulo) {
+    const int largura = 30;
+    for (int passo = 0; passo <= largura; passo++) {
+        printf("\r  %-16s [", rotulo);
+        for (int j = 0; j < largura; j++) {
+            putchar(j < passo ? '#' : '.');
+        }
+        printf("] %3d%%", passo * 100 / largura);
+        fflush(stdout);
+        Sleep(25);
+    }
+    printf("\n");
+}
+
 /* ===================== Funcoes da impressora ===================== */
 
 void configurarConexao(void) {
@@ -246,6 +268,9 @@ void imprimirTexto(void) {
     int copias = lerInteiro("Quantas copias? ");
 
     for(int i = 1; i <= copias; i++){
+        char rotulo[40];
+        snprintf(rotulo, sizeof(rotulo), "Copia %d de %d", i, copias);
+        barraCarregamento(rotulo);
         int retorno = ImpressaoTexto(texto, 1, 4,0);
 
         /* ImpressaoTexto devolve a quantidade de dados enviados: so e erro se for negativo */
@@ -271,6 +296,9 @@ void imprimirQRCode(void) {
     int copias = lerInteiro("Quantas copias? ");
 
     for(int i = 1; i <= copias; i++){
+        char rotulo[40];
+        snprintf(rotulo, sizeof(rotulo), "Copia %d de %d", i, copias);
+        barraCarregamento(rotulo);
         int retorno = ImpressaoQRCode(dados, 6, 4);
 
         if(retorno == 0){
@@ -293,6 +321,9 @@ void imprimirCodigoBarras(void) {
     int copias = lerInteiro("Quantas copias? ");
 
     for(int i = 1; i <= copias; i++){
+        char rotulo[40];
+        snprintf(rotulo, sizeof(rotulo), "Copia %d de %d", i, copias);
+        barraCarregamento(rotulo);
         int retorno = ImpressaoCodigoBarras(8, "{A012345678912", 100, 2, 3);
 
 
@@ -320,6 +351,7 @@ void imprimirXMLSAT(void) {
     }
 
     /* 3) chama o comando e corta o papel */
+    barraCarregamento("Cupom SAT");
     int retorno = ImprimeXMLSAT(dadosXML, 0);
     Corte(5);
 
@@ -347,6 +379,7 @@ void imprimirXMLCancelamentoSAT(void) {
         return;
     }
  
+    barraCarregamento("Cancelamento SAT");
     int retorno = ImprimeXMLCancelamentoSAT(dadosXML, ASS_QRCODE, 0);
 
     /* devolve a memoria */
@@ -421,34 +454,46 @@ void emitirSinalSonoro(void) {
     }
 }
 
-void exibirMenu(void) {
-    printf("\n*************************************************\n");
-    printf("**************** MENU IMPRESSORA ****************\n");
-    printf("*************************************************\n\n");
+/* Uma linha de opcao do menu: numero em verde e texto alinhado dentro da caixa */
+static void linhaMenu(const char *numero, const char *texto) {
+    printf("  |   [%2s]  %-35s|\n", numero, texto);
+}
 
-    printf("1  - Configurar Conexao\n");    
-    printf("--------------------------------------\n");
-    printf("2  - Abrir Conexao\n");    
-    printf("--------------------------------------\n");
-    printf("3  - Fechar Conexao\n");    
-    printf("--------------------------------------\n");
-    printf("4  - Imprimir texto\n");    
-    printf("--------------------------------------\n");
-    printf("5  - Imprimir QR Code\n");    
-    printf("--------------------------------------\n");
-    printf("6  - Imprimir codigo de barras\n");    
-    printf("--------------------------------------\n");
-    printf("7  - Imprimir XML SAT\n");    
-    printf("--------------------------------------\n");
-    printf("8  - Imprimir XML de cancelamento SAT\n");    
-    printf("--------------------------------------\n");
-    printf("9  - Abrir gaveta (Elgin)\n");    
-    printf("--------------------------------------\n");
-    printf("10  - Abrir gaveta\n");    
-    printf("--------------------------------------\n");
-    printf("11  - Sinal sonoro\n");    
-    printf("--------------------------------------\n");
-    printf("0  - Sair\n");
+/* Titulo de um grupo de opcoes, em amarelo */
+static void grupoMenu(const char *titulo) {
+    printf("  |  %-42s|\n", titulo);
+}
+
+void exibirMenu(void) {
+    char detalhe[128];
+    snprintf(detalhe, sizeof(detalhe), "(%s / %s)", modelo, conexao);
+
+    limparTela();
+    printf("  +============================================+\n");
+    printf("  |         MENU DA IMPRESSORA ELGIN           |\n");
+    printf("  +============================================+\n");
+    printf("  |  Conexao: %-7s %-25.25s|\n",
+           conexaoAberta ? "ABERTA" : "FECHADA", detalhe);
+    printf("  +--------------------------------------------+\n");
+    grupoMenu("CONEXAO");
+    linhaMenu("1", "Configurar conexao");
+    linhaMenu("2", "Abrir conexao");
+    linhaMenu("3", "Fechar conexao");
+    printf("  |                                            |\n");
+    grupoMenu("IMPRESSAO");
+    linhaMenu("4", "Imprimir texto");
+    linhaMenu("5", "Imprimir QR Code");
+    linhaMenu("6", "Imprimir codigo de barras");
+    linhaMenu("7", "Imprimir XML SAT");
+    linhaMenu("8", "Imprimir XML de cancelamento SAT");
+    printf("  |                                            |\n");
+    grupoMenu("GAVETA E SOM");
+    linhaMenu("9", "Abrir gaveta (Elgin)");
+    linhaMenu("10", "Abrir gaveta");
+    linhaMenu("11", "Sinal sonoro");
+    printf("  +--------------------------------------------+\n");
+    printf("  |   [ 0]  %-35s|\n", "Sair");
+    printf("  +============================================+\n");
 }
 
 /* ===================== Programa principal ===================== */
@@ -470,7 +515,8 @@ int main(void) {
     int opcao = -1;
     while (opcao != 0) {
         exibirMenu();
-        opcao = lerInteiro("\nDigite a opcao desejada: ");
+        opcao = lerInteiro("\n  >> Escolha uma opcao: ");
+        printf("\n");
 
         if (opcao == 1) {
             configurarConexao();
@@ -502,6 +548,12 @@ int main(void) {
             printf("Saindo do programa...\n");
         } else {
             printf("Opcao invalida.\n");
+        }
+
+        /* pausa para dar tempo de ler o resultado antes de limpar a tela */
+        if (opcao != 0) {
+            char pausa[100];
+            capturarEntrada("\nPressione ENTER para voltar ao menu...", pausa, sizeof(pausa));
         }
     }
 
